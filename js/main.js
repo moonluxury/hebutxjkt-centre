@@ -744,6 +744,9 @@ function showDetailsModal(title, description, stack, trigger = document.activeEl
     modalReturnFocus = trigger;
 
     document.getElementById('modal-title').textContent = title;
+    const copyStatus = document.getElementById('modal-copy-status');
+    copyStatus.textContent = '';
+    copyStatus.hidden = true;
     const descriptionContainer = document.getElementById('modal-description');
     descriptionContainer.replaceChildren();
     if (sections.length) {
@@ -818,23 +821,61 @@ function openContactModal(category, trigger) {
     document.getElementById('modal-project-links').hidden = true;
     document.getElementById('modal-contact-links').hidden = false;
 
-    for (const [id, url] of [['modal-baidu', details.baiduUrl], ['modal-qa', details.qaUrl]]) {
-        const link = document.getElementById(id);
-        if (url) {
-            link.href = url;
-            link.removeAttribute('aria-disabled');
-            link.removeAttribute('tabindex');
-            link.removeAttribute('title');
-        } else {
-            link.removeAttribute('href');
-            link.setAttribute('aria-disabled', 'true');
-            link.setAttribute('tabindex', '-1');
-            link.title = '链接暂未提供';
-        }
+    const baiduButton = document.getElementById('modal-baidu');
+    baiduButton.disabled = !details.baiduUrl;
+    if (details.baiduUrl) {
+        baiduButton.dataset.copyText = details.baiduShareText ?? details.baiduUrl;
+        baiduButton.removeAttribute('aria-disabled');
+        baiduButton.title = '点击复制百度网盘链接和提取码';
+    } else {
+        delete baiduButton.dataset.copyText;
+        baiduButton.setAttribute('aria-disabled', 'true');
+        baiduButton.title = '链接暂未提供';
+    }
+
+    const qaLink = document.getElementById('modal-qa');
+    if (details.qaUrl) {
+        qaLink.href = details.qaUrl;
+        qaLink.removeAttribute('aria-disabled');
+        qaLink.removeAttribute('tabindex');
+        qaLink.removeAttribute('title');
+    } else {
+        qaLink.removeAttribute('href');
+        qaLink.setAttribute('aria-disabled', 'true');
+        qaLink.setAttribute('tabindex', '-1');
+        qaLink.title = '链接暂未提供';
     }
 
     const stack = details.stack ?? skills[category].map(skill => skill.name);
     showDetailsModal(details.title, details.description, stack, trigger, details.sections);
+}
+
+async function copyDownloadShare(text) {
+    if (window.isSecureContext && navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return;
+        } catch {
+            // Fall back when browser clipboard permission is unavailable.
+        }
+    }
+
+    // The HTTP website needs selection-based copying within the click gesture.
+    const previousFocus = document.activeElement;
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;pointer-events:none;';
+    document.querySelector('#project-modal .modal-content').appendChild(field);
+    try {
+        field.focus({ preventScroll: true });
+        field.select();
+        field.setSelectionRange(0, text.length);
+        if (!document.execCommand('copy')) throw new Error('Copy failed');
+    } finally {
+        field.remove();
+        previousFocus?.focus({ preventScroll: true });
+    }
 }
 
 function closeModal() {
@@ -1141,6 +1182,24 @@ document.querySelectorAll('#contact-overlay [data-contact]').forEach(card => {
         event.stopPropagation();
         openContactModal(card.dataset.contact, event.target.closest('button') ?? trigger);
     });
+});
+
+document.getElementById('modal-baidu').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const text = button.dataset.copyText;
+    if (button.disabled || !text) return;
+
+    let message;
+    try {
+        await copyDownloadShare(text);
+        message = '百度网盘链接和提取码已复制。';
+    } catch {
+        message = '复制未成功，请选中上方的网盘链接和提取码手动复制。';
+    }
+    if (!modalOpen || button.dataset.copyText !== text) return;
+    const status = document.getElementById('modal-copy-status');
+    status.textContent = message;
+    status.hidden = false;
 });
 
 // Modal close

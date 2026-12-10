@@ -37,6 +37,13 @@ export const skills = {
 // Contact Details
 // ============================================
 
+const fc26BaiduUrl = 'https://pan.baidu.com/s/1mkT5jV96SRkdS9UnXJ_Edw?pwd=xjkt';
+const fc26ShareText = [
+  '通过网盘分享的文件：02_FMM.zip',
+  `链接：${fc26BaiduUrl}`,
+  '提取码：xjkt',
+].join('\n');
+
 // Add each category's Baidu Netdisk and Q&A URLs when available.
 export const contactDetails = {
   contact: {
@@ -84,11 +91,13 @@ export const contactDetails = {
           '我通过脸补扫描建模技术，将专业所有的同学做进了游戏里面，希望把美好的记忆永远收藏。同时，补丁中包含几个我的好友作为彩蛋哈哈（Guess who’s included😜）。',
           '再次感谢每一位参与的同学的大力支持。同时，我将FC杯赛补丁、真实转播补丁、球鞋球衣补丁、打补丁需要用到的LE和FMM也放进了网盘链接。',
           '在此同时，感谢其他开源作者为FC生态的贡献，希望给大家崭新的线上足球体验！！',
+          fc26ShareText,
         ],
       },
     ],
     stack: ['Excel', 'MATLAB', 'REFPROP', 'Python', 'Godot', 'Live Editor', 'FIFA Manager Editor'],
-    baiduUrl: null,
+    baiduUrl: fc26BaiduUrl,
+    baiduShareText: fc26ShareText,
     qaUrl: null,
   },
 };

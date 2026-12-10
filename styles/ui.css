@@ -225,6 +225,13 @@
     margin-top: var(--space-xl);
 }
 
+.modal-content .modal-copy-status {
+    margin: var(--space-sm) 0 0;
+    font-size: var(--fs-sm);
+    color: var(--accent-light);
+    overflow-wrap: anywhere;
+}
+
 .modal-stack {
     display: flex;
     flex-wrap: wrap;
