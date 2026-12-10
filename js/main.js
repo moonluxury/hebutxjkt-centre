@@ -814,9 +814,11 @@ function openModal(index) {
     showDetailsModal(project.title, project.description, project.stack);
 }
 
-function openContactModal(category, trigger) {
+function openContactModal(category, trigger, showQa = false) {
     const details = contactDetails[category];
     if (!details) return;
+    const qaItems = details.qa ?? [];
+    const isQaView = showQa && qaItems.length > 0;
 
     document.getElementById('modal-project-links').hidden = true;
     document.getElementById('modal-contact-links').hidden = false;
@@ -833,21 +835,28 @@ function openContactModal(category, trigger) {
         baiduButton.title = '链接暂未提供';
     }
 
-    const qaLink = document.getElementById('modal-qa');
-    if (details.qaUrl) {
-        qaLink.href = details.qaUrl;
-        qaLink.removeAttribute('aria-disabled');
-        qaLink.removeAttribute('tabindex');
-        qaLink.removeAttribute('title');
+    const qaButton = document.getElementById('modal-qa');
+    qaButton.disabled = qaItems.length === 0;
+    qaButton.textContent = isQaView ? '返回项目介绍' : 'Q&A';
+    if (qaItems.length) {
+        qaButton.removeAttribute('aria-disabled');
+        qaButton.title = isQaView ? '返回开源项目介绍' : '查看补丁使用问答';
+        qaButton.onclick = () => openContactModal(category, trigger, !isQaView);
     } else {
-        qaLink.removeAttribute('href');
-        qaLink.setAttribute('aria-disabled', 'true');
-        qaLink.setAttribute('tabindex', '-1');
-        qaLink.title = '链接暂未提供';
+        qaButton.setAttribute('aria-disabled', 'true');
+        qaButton.title = '问答暂未提供';
+        qaButton.onclick = null;
     }
 
-    const stack = details.stack ?? skills[category].map(skill => skill.name);
-    showDetailsModal(details.title, details.description, stack, trigger, details.sections);
+    const stack = isQaView ? [] : (details.stack ?? skills[category].map(skill => skill.name));
+    const sections = isQaView
+        ? qaItems.map(({ question, answer }, index) => ({
+            title: `Q${index + 1}：${question}`,
+            paragraphs: [`A：${answer}`],
+        }))
+        : details.sections;
+    const title = isQaView ? (details.qaTitle ?? `${details.title} Q&A`) : details.title;
+    showDetailsModal(title, isQaView ? '' : details.description, stack, trigger, sections);
 }
 
 async function copyDownloadShare(text) {
