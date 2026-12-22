@@ -29,7 +29,7 @@ def main():
     output = (root / args.output).resolve()
     if output.exists():
         raise SystemExit(f"Output already exists; choose a new directory: {output}")
-    if any(output.is_relative_to(root / name) for name in ["assets", "js", "styles"]):
+    if any(output.is_relative_to(root / name) for name in ["assets", "js", "styles", "software"]):
         raise SystemExit("Output must be outside the website's source directories")
 
     entries = ["index.html", "favicon.ico", "assets", "js", "styles"]
@@ -39,13 +39,20 @@ def main():
         if not valid:
             raise SystemExit(f"Missing website file or directory: {name}")
 
-    links = LocalLinks()
-    links.feed((root / "index.html").read_text(encoding="utf-8-sig"))
+    software = root / "software/dist"
+    if not (software / "index.html").is_file():
+        raise SystemExit("Build the software page first: npm --prefix software run build")
+
     missing = []
-    for name in sorted(links.paths):
-        path = (root / name).resolve()
-        if not path.is_relative_to(root) or not path.is_file():
-            missing.append(name)
+    count = 0
+    for folder in (root, software):
+        links = LocalLinks()
+        links.feed((folder / "index.html").read_text(encoding="utf-8-sig"))
+        count += len(links.paths)
+        for name in sorted(links.paths):
+            path = (folder / name).resolve()
+            if not path.is_relative_to(folder) or not path.is_file():
+                missing.append(str(folder / name))
     if missing:
         raise SystemExit("Broken local links:\n" + "\n".join(missing))
 
@@ -56,8 +63,9 @@ def main():
             shutil.copytree(source, output / name)
         else:
             shutil.copy2(source, output / name)
+    shutil.copytree(software, output / "software")
     (output / ".nojekyll").touch()
-    print(f"Checked {len(links.paths)} local links. Website prepared in {output}")
+    print(f"Checked {count} local links. Website prepared in {output}")
 
 
 if __name__ == "__main__":

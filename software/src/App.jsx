@@ -1,0 +1,275 @@
+import React, { useEffect, useRef, useState } from 'react';
+import '@fontsource/arimo/latin-400.css';
+import '@fontsource/arimo/latin-700.css';
+import Meteors from './Meteors';
+import projects from './projects.json';
+
+const home = 'http://81.70.80.234/';
+const repository = 'https://github.com/moonluxury/hebutxjkt-centre';
+const webstack = 'https://github.com/WebStackPage/WebStackPage.github.io';
+const wechatName = 'H有方';
+
+function getShare(project, en) {
+  const download = projects.downloads[project];
+  if (!download?.url) return null;
+  const { file, url } = download;
+  const code = download.code || new URL(url).searchParams.get('pwd');
+  const text = [
+    file && (en ? file : '通过网盘分享的文件：' + file),
+    en ? url : '链接：' + url,
+    code && (en ? 'Code: ' : '提取码：') + code,
+  ].filter(Boolean).join('\n');
+  return { file, url, code, text };
+}
+
+function Icon({name}) {
+  return <i aria-hidden="true" className={'icon ' + name} />;
+}
+
+function DirectoryCard({name, subtitle, icon, href, onClick, hint}) {
+  const Tag = href ? 'a' : 'button';
+  const props = href ? {href, target:'_blank', rel:'noopener noreferrer'} :
+    {type:'button', onClick, 'aria-haspopup':'dialog'};
+  return <Tag className="box2" {...props}>
+    {icon}
+    <span className="xe-comment">
+      <strong>{name}</strong>
+      <span className="caption">{subtitle}</span>
+    </span>
+    <span className="tip" aria-hidden="true">{hint || href}</span>
+  </Tag>;
+}
+
+function ProjectDialog({project, en, close}) {
+  const dialog = useRef(null);
+  const share = useRef(null);
+  const [status, setStatus] = useState('');
+  const [showQA, setQA] = useState(false);
+  const download = getShare(project, en);
+  const kaiwu = project === 'kaiwu';
+  const { title, paragraphs } = {
+    kaiwu: {
+      title: en ? 'Hegong Kaiwu' : '河工开物',
+      paragraphs: en
+        ? ['Practice by course, review missed questions and find study materials in this WeChat mini program.']
+        : ['按课程选题练习，集中复习错题。备考时，还可以按课程或关键词查找期末重点和学习资料。'],
+    },
+    fc: {
+      title: en ? 'FC26 · Class of 2023' : 'FC26 补丁 · 23 级建环纪念',
+      paragraphs: en ? ['A tribute to HEBUT’s 2023 Building Environment class. The patch brings classmates into FC26 as players.', 'Use this patch offline. Check the Q&A for game modes and conflicts before installing.'] : projects.patch,
+    },
+    hvac: {
+      title: en ? 'Haozheng HVAC' : '浩正暖通',
+      paragraphs: en ? ['An Excel add-in for HVAC design. Calculate heating and cooling loads, model air treatment, select equipment and plot psychrometric charts.', 'The project aims to bring CAD, HVAC standards and Excel together to reduce switching between applications.'] : projects.hvac,
+    },
+  }[project];
+  const qa = projects.questions[project];
+
+  useEffect(() => {
+    const element = dialog.current;
+    const previous = document.activeElement;
+    element.showModal();
+    return () => {
+      element.close();
+      previous?.focus({preventScroll:true});
+    };
+  }, []);
+
+  async function copy(value, successMessage) {
+    let ok = false;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(value);
+        ok = true;
+      } catch { /* A browser may restrict clipboard access. */ }
+    }
+    if (!ok && dialog.current?.open) {
+      const previous = document.activeElement;
+      const field = document.createElement('textarea');
+      field.value = value;
+      field.readOnly = true;
+      field.className = 'copy-buffer';
+      dialog.current.append(field);
+      try {
+        field.focus({preventScroll:true});
+        field.select();
+        field.setSelectionRange(0, value.length);
+        ok = document.execCommand('copy');
+      } catch { /* Offer manual copying below. */ }
+      finally {
+        field.remove();
+        previous?.focus({preventScroll:true});
+      }
+    }
+    if (!ok && share.current) {
+      const range = document.createRange();
+      range.selectNodeContents(share.current);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    setStatus(ok ? successMessage
+      : (en ? 'Please copy the highlighted text manually.' : '请手动复制选中的网盘信息。'));
+  }
+
+  return <dialog ref={dialog} lang={en?'en':'zh-CN'} aria-labelledby="detail-heading"
+      onCancel={close} onClick={event=>{if(event.target === dialog.current)close()}}>
+    <article>
+      <button className="close" onClick={close} aria-label={en?'Close':'关闭'}><Icon name="times" /></button>
+      <h2 id="detail-heading">{title}{showQA?' Q&A':''}</h2>
+      {showQA ? qa.map(({question,answer,questionEn,answerEn},i)=><section key={question}>
+        <h3>Q{i+1}　{en ? questionEn : question}</h3>
+        <p>{en ? answerEn : answer}</p>
+      </section>) : paragraphs.map(p=><p key={p}>{p}</p>)}
+      {kaiwu && !showQA && <p>{en ? 'Search WeChat Mini Programs for ' : '在微信「小程序」中搜索 '}<strong>{wechatName}</strong>{en ? '.' : '。'}</p>}
+      {download ? (
+        <div className="share" ref={share}>
+          <a href={download.url} target="_blank" rel="noopener noreferrer">
+            <Icon name="out" /> {download.file || (en ? 'Baidu Netdisk' : '百度网盘')}
+          </a>
+          {download.code && <span>{en?'Access code · ':'提取码 '}{download.code}</span>}
+          <div>{download.url}</div>
+        </div>
+      ) : (
+        <p id="no-download" className="unavailable">{en ? 'No download link available yet.' : '网盘链接暂未提供'}</p>
+      )}
+      <div className="actions">
+        <button className="primary" disabled={!download} aria-describedby={download ? undefined : 'no-download'}
+          onClick={()=>copy(download.text, en ? 'Download details copied.' : '网盘分享信息已复制。')}>
+          <Icon name="copy" /> {en?'Copy link':'复制网盘链接'}
+        </button>
+        <button onClick={()=>{setQA(!showQA);setStatus('');dialog.current.scrollTop=0;}}>
+          {showQA?(en?'Back to details':'返回介绍'):'Q&A'}
+        </button>
+      </div>
+      <div className="status" role="status">{status}</div>
+    </article>
+  </dialog>;
+}
+
+function Language({en, setEn}) {
+  const [open,setOpen] = useState(false);
+  const menu = useRef(null);
+  useEffect(()=>{
+    if(!open)return;
+    const dismiss=e=>{if(!menu.current.contains(e.target))setOpen(false)};
+    const escape=e=>{if(e.key==='Escape'){setOpen(false);menu.current.querySelector('button').focus()}};
+    document.addEventListener('pointerdown',dismiss);
+    document.addEventListener('keydown',escape);
+    return ()=>{
+      document.removeEventListener('pointerdown',dismiss);
+      document.removeEventListener('keydown',escape);
+    };
+  },[open]);
+  const label = english=><><img width="20" height="14" src={english?'./art/us.png':'./art/cn.png'} alt=""/>{english?'English':'Chinese'}</>;
+  return <div className="language" ref={menu} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
+    <button aria-expanded={open} onClick={()=>setOpen(!open)}>{label(en)}</button>
+    {open && <div className="options">{[true,false].map(english=>
+      <button key={String(english)} aria-pressed={en===english}
+        onClick={()=>{setEn(english);setOpen(false);menu.current.querySelector('button').focus()}}>
+        {label(english)}
+      </button>)}</div>}
+  </div>;
+}
+
+export function App() {
+  const [en,setEn] = useState(false);
+  const [folded,setFolded] = useState(false);
+  const [mobile,setMobile] = useState('');
+  const toggles = useRef(null);
+  const [project,setProject] = useState(null);
+  const [credits,setCredits] = useState(location.hash==='#thanks');
+  const [pulse,setPulse] = useState({ name: '', count: 0 });
+  const apps = en?'Apps':'应用', thanks=en?'Credits':'鸣谢';
+  function navigate(event, name) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    setPulse(last => ({ name, count: last.count + 1 }));
+    setCredits(name === 'heart');
+    setMobile('');
+  }
+  // Restart only the icon on repeated clicks. Keep focus on the actual link.
+  function navIcon(name) {
+    const active = pulse.name === name;
+    return <i key={active ? pulse.count : 0} aria-hidden="true"
+      className={'icon nav-symbol ' + name + (active ? ' pulse' : '')} />;
+  }
+  useEffect(()=>{
+    const update=()=>{setCredits(location.hash==='#thanks');setMobile('');window.scrollTo(0,0)};
+    window.addEventListener('hashchange',update);
+    return ()=>window.removeEventListener('hashchange',update);
+  },[]);
+  useEffect(()=>{
+    document.documentElement.lang=en?'en':'zh-CN';
+    document.title = (credits?thanks:apps) + (en?' · HEBUT Software':' · HEBUT 软件导航');
+  },[en,credits,thanks,apps]);
+  useEffect(()=>{
+    if (!mobile) return;
+    const close = () => setMobile('');
+    const dismiss = event => {
+      if (!event.target.closest('.mobile-menu-toggle, .main-menu, .user-info-navbar')) close();
+    };
+    const escape = event => {
+      if (event.key !== 'Escape') return;
+      toggles.current?.querySelector('[aria-expanded="true"]')?.focus();
+      close();
+    };
+    const compact = window.matchMedia('(max-width: 991px)');
+    compact.addEventListener('change',close);
+    window.addEventListener('orientationchange',close);
+    document.addEventListener('click',dismiss);
+    document.addEventListener('keydown',escape);
+    return () => {
+      compact.removeEventListener('change',close);
+      window.removeEventListener('orientationchange',close);
+      document.removeEventListener('click',dismiss);
+      document.removeEventListener('keydown',escape);
+    };
+  },[mobile]);
+  const toggleMobile=name=>setMobile(prev=>prev===name?'':name);
+
+  return <div className={'layout'+(folded?' folded':'')}>
+    <div className="sky"><Meteors /></div>
+    <aside className="sidebar-menu">
+      <header className="logo-env">
+        <a className="logo" href={home} aria-label={en?'HEBUT Research Center':'研究中心主页'}>
+          <img src="./art/hebut.png" alt="" />
+          <span><b>HEBUT</b><small>{en?'Software Directory':'先进空天研究中心'}</small></span>
+        </a>
+        <div className="mobile-menu-toggle" ref={toggles}>
+          <button aria-label={en?'Language':'语言设置'} aria-controls="tools" aria-expanded={mobile==='settings'} onClick={()=>toggleMobile('settings')}><Icon name="cog"/></button>
+          <button aria-label={en?'Navigation':'导航菜单'} aria-controls="sections" aria-expanded={mobile==='menu'} onClick={()=>toggleMobile('menu')}><Icon name="bars"/></button>
+        </div>
+      </header>
+      <div id="sections" className={'main-menu'+(mobile==='menu'?' expanded':'')} role="navigation" aria-label={en?'Sections':'页面导航'}>
+        <a href="#apps" aria-label={apps} aria-current={!credits?'page':undefined} onClick={e=>navigate(e,'star')}>{navIcon('star')}<span>{apps}</span></a>
+        <a href="#thanks" aria-label={thanks} aria-current={credits?'page':undefined} onClick={e=>navigate(e,'heart')}>{navIcon('heart')}<span>{thanks}</span></a>
+      </div>
+    </aside>
+    <main>
+      <nav id="tools" className={'user-info-navbar'+(mobile==='settings'?' expanded':'')} aria-label={en?'Tools':'工具栏'}>
+        <button className="collapse" onClick={()=>setFolded(!folded)} aria-expanded={!folded}
+          aria-label={en?'Toggle sidebar':(folded?'展开侧栏':'收起侧栏')}><Icon name="bars"/></button>
+        <Language en={en} setEn={english=>{setEn(english);setMobile('')}} />
+        <a className="github" href={repository} target="_blank" rel="noopener noreferrer"><Icon name="github"/> GitHub</a>
+      </nav>
+      <div className="catalog">
+        <h1><Icon name="tag"/>{navIcon(credits?'heart':'star')}{credits?thanks:apps}</h1>
+        {credits ? <div className="row">
+          <DirectoryCard name="HEBUT" subtitle={en?'Advanced Aerospace Research Center':'先进空天研究中心'} icon={<img className="pale" src="./art/hebut.png" alt=""/>} href={home} />
+        </div> : <div className="row">
+          <DirectoryCard name={en?'Hegong Kaiwu':'河工开物'} subtitle={en?'WeChat · Practice & review':<>微信小程序<br/>课程题库与错题复习</>}
+            icon={<img src="./art/kaiwu.png" alt=""/>}
+            onClick={()=>setProject('kaiwu')} hint={en?'About & Q&A':'查看介绍和 Q&A'} />
+          <DirectoryCard name={en?'FC26 Patch':'FC26 补丁'} subtitle={en?'Class of 2023 · Download & Q&A':<>23 级建环纪念版<br/>网盘下载与问答</>}
+            icon={<span className="football"><Icon name="ball"/></span>}
+            onClick={()=>setProject('fc')} hint={en?'Download & Q&A':'查看网盘链接和 Q&A'} />
+          <DirectoryCard name={en?'Haozheng HVAC':'浩正暖通'} subtitle={en?'Excel add-in for HVAC design':<>Excel 暖通计算插件<br/>负荷计算与设备选型</>}
+            icon={<img src="./art/haozheng.png" alt=""/>}
+            onClick={()=>setProject('hvac')} hint={en?'About & Q&A':'查看介绍和 Q&A'} />
+        </div>}
+      </div>
+      <footer>© <a href={home}>HEBUT</a><span> · </span><a href={webstack} target="_blank" rel="noopener noreferrer">WebStack</a> design by <strong>Viggo</strong></footer>
+    </main>
+    {project && <ProjectDialog project={project} en={en} close={()=>setProject(null)}/>}
+  </div>;
+}

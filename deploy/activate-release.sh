@@ -9,7 +9,7 @@ release="$site_root/releases/$version"
 test -d "$release"
 test ! -L "$release"
 [[ "$(realpath "$release")" == "$release" ]] || { echo 'Unexpected release path.' >&2; exit 1; }
-for path in index.html js/main.js js/data.js js/team.js styles/index.css styles/overlay.css styles/ui.css; do
+for path in index.html software/index.html js/main.js js/data.js js/team.js styles/index.css styles/overlay.css styles/ui.css; do
   test -s "$release/$path"
 done
 test -d "$release/assets"
@@ -36,8 +36,8 @@ for attempt in 1 2 3; do
   served=$(curl --noproxy '*' --fail --silent --show-error --max-time 10 \
     -H 'Host: 81.70.80.234' -H 'Cache-Control: no-cache' \
     "http://127.0.0.1/deployment-version.txt?release=$version") || served=''
-  if [[ "$served" == "$version" ]] && curl --noproxy '*' --fail --silent --show-error --max-time 10 \
-    -H 'Host: 81.70.80.234' http://127.0.0.1/ > /dev/null; then
+  if [[ "$served" == "$version" ]] && curl --noproxy '*' --fail-early --fail --silent --show-error --max-time 10 \
+    -H 'Host: 81.70.80.234' http://127.0.0.1/ http://127.0.0.1/software/ > /dev/null; then
     healthy=true
     break
   fi

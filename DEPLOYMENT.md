@@ -2,11 +2,13 @@
 
 仓库：https://github.com/moonluxury/hebutxjkt-centre
 
-这是一个静态网站，不需要安装 npm 依赖或数据库。
+官网和软件导航共用一个静态网站。GitHub Actions 在发布前构建软件导航，服务器只提供静态文件。
 
 ## 访问地址
 
 - 新网站：http://81.70.80.234/
+- 软件导航：http://81.70.80.234/software/
+- 软件导航镜像：https://moonluxury.github.io/hebutxjkt-centre/software/
 - 保留的旧网站：http://81.70.80.234:8080/
 - GitHub Pages 开启后的地址：https://moonluxury.github.io/hebutxjkt-centre/
 
@@ -14,7 +16,9 @@
 
 `index.html` 位于根目录，脚本在 `js/`，样式在 `styles/`，成员照片在 `assets/team/`。修改时请保留这些目录。
 
-发布脚本 `scripts/prepare-site.py` 检查 HTML 引用的本地文件，只将首页、脚本、样式和照片复制到 `_site/`。部署文档、凭据、工作流和服务器配置不会被发布到网页目录。
+软件导航的网盘链接和中英文问答放在 `software/src/projects.json`。在 `downloads` 中，`kaiwu` 对应河工开物，`fc` 对应 FC26，`hvac` 对应浩正暖通。值为 `null` 时，复制按钮不可用。提供下载时，参考 `fc` 填写 `file` 和 `url`，提取码可以放在链接的 `pwd` 参数或独立的 `code` 字段中。只填写可公开的分享信息。
+
+本地打包时，依次运行 `npm --prefix software ci`、`npm --prefix software run build` 和 `python3 scripts/prepare-site.py`（需要新的输出目录时用 `--output` 指定）。发布脚本检查两页的本地引用，将官网文件和软件导航构建目录 `software/dist` 复制到 `_site/`。线上目录不包含开发依赖和构建脚本。
 
 ## 开启 GitHub Pages
 

@@ -1,3 +1,5 @@
 _site/
+software/node_modules/
+software/dist/
 __pycache__/
 *.pyc

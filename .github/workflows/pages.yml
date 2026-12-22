@@ -25,6 +25,11 @@ jobs:
           for file in js/*.js; do
             node --input-type=module --check < "$file"
           done
+      - name: Build software directory
+        working-directory: software
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
       - name: Check local links and prepare website
         run: python3 scripts/prepare-site.py
       - name: Upload website
