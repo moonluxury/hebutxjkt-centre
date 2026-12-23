@@ -265,24 +265,24 @@
     display: none;
 }
 
-#modal-contact-links {
+.modal-contact-links {
     --accent: var(--hebut-blue);
     --accent-light: #8b83ff;
     --accent-glow: rgba(108, 99, 255, 0.3);
     --border: rgba(139, 131, 255, 0.35);
 }
 
-#modal-contact-links .btn-primary {
+.modal-contact-links .btn-primary {
     color: #ffffff;
 }
 
-#modal-contact-links .btn-primary:not([aria-disabled="true"]):focus-visible {
+.modal-contact-links .btn-primary:not([aria-disabled="true"]):focus-visible {
     background: var(--accent-light);
     box-shadow: 0 0 30px var(--accent-glow);
     transform: translateY(-2px);
 }
 
-#modal-contact-links .btn-outline:not([aria-disabled="true"]):is(:hover, :focus-visible) {
+.modal-contact-links .btn-outline:not([aria-disabled="true"]):is(:hover, :focus-visible) {
     background: rgba(9, 44, 135, 0.2);
     border-color: var(--accent-light);
     color: var(--accent-light);

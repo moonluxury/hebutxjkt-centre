@@ -37,12 +37,13 @@ export const skills = {
 // Contact Details
 // ============================================
 
+function baiduShare(file, url, code) {
+  return `通过网盘分享的文件：${file}\n链接：${url}\n提取码：${code}`;
+}
+
+const hvacShareText = baiduShare('浩正暖通1.9.2.zip', 'https://pan.baidu.com/s/1YHA3IM6FwxCtL0tc0awcxw', 'xjkt');
 const fc26BaiduUrl = 'https://pan.baidu.com/s/1mkT5jV96SRkdS9UnXJ_Edw?pwd=xjkt';
-const fc26ShareText = [
-  '通过网盘分享的文件：02_FMM.zip',
-  `链接：${fc26BaiduUrl}`,
-  '提取码：xjkt',
-].join('\n');
+const fc26ShareText = baiduShare('02_FMM.zip', fc26BaiduUrl, 'xjkt');
 
 // Add each category's Baidu Netdisk and Q&A URLs when available.
 export const contactDetails = {
@@ -78,6 +79,7 @@ export const contactDetails = {
     sections: [
       {
         title: '开源项目1-浩正暖通',
+        baiduShareText: hvacShareText,
         paragraphs: [
           'Excel内置插件，一键完成冷热负荷计算、空气处理计算、设备选型和焓湿图。',
           '软件致力于CAD、各暖通规范、Excel一体集成，以最少的屏幕点击与切屏完成暖通项目。',

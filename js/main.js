@@ -750,7 +750,7 @@ function showDetailsModal(title, description, stack, trigger = document.activeEl
     const descriptionContainer = document.getElementById('modal-description');
     descriptionContainer.replaceChildren();
     if (sections.length) {
-        sections.forEach(({ title: sectionTitle, paragraphs }) => {
+        sections.forEach(({ title: sectionTitle, paragraphs, baiduShareText }) => {
             const section = document.createElement('section');
             section.className = 'modal-detail-section';
             const heading = document.createElement('h3');
@@ -762,6 +762,19 @@ function showDetailsModal(title, description, stack, trigger = document.activeEl
                 paragraph.textContent = text;
                 section.appendChild(paragraph);
             });
+            if (baiduShareText) {
+                const info = document.createElement('p');
+                info.textContent = baiduShareText;
+                const actions = document.createElement('div');
+                actions.className = 'modal-links modal-contact-links';
+                const button = document.getElementById('modal-baidu').cloneNode(true);
+                button.removeAttribute('id');
+                const status = copyStatus.cloneNode(false);
+                status.removeAttribute('id');
+                configureShareButton(button, status, baiduShareText);
+                actions.appendChild(button);
+                section.append(info, actions, status);
+            }
             descriptionContainer.appendChild(section);
         });
     } else {
@@ -823,17 +836,11 @@ function openContactModal(category, trigger, showQa = false) {
     document.getElementById('modal-project-links').hidden = true;
     document.getElementById('modal-contact-links').hidden = false;
 
-    const baiduButton = document.getElementById('modal-baidu');
-    baiduButton.disabled = !details.baiduUrl;
-    if (details.baiduUrl) {
-        baiduButton.dataset.copyText = details.baiduShareText ?? details.baiduUrl;
-        baiduButton.removeAttribute('aria-disabled');
-        baiduButton.title = '点击复制百度网盘链接和提取码';
-    } else {
-        delete baiduButton.dataset.copyText;
-        baiduButton.setAttribute('aria-disabled', 'true');
-        baiduButton.title = '链接暂未提供';
-    }
+    configureShareButton(
+        document.getElementById('modal-baidu'),
+        document.getElementById('modal-copy-status'),
+        details.baiduShareText ?? details.baiduUrl
+    );
 
     const qaButton = document.getElementById('modal-qa');
     qaButton.disabled = qaItems.length === 0;
@@ -980,7 +987,7 @@ function onKeyDown(e) {
             closeModal();
         } else if (e.key === 'Tab') {
             const focusable = document.querySelectorAll(
-                '#modal-close, .modal-links:not([hidden]) a[href]'
+                '#modal-close, .modal-links:not([hidden]) :is(a[href], button:enabled)'
             );
             const first = focusable[0];
             const last = focusable[focusable.length - 1];
@@ -1193,23 +1200,30 @@ document.querySelectorAll('#contact-overlay [data-contact]').forEach(card => {
     });
 });
 
-document.getElementById('modal-baidu').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
-    const text = button.dataset.copyText;
-    if (button.disabled || !text) return;
-
-    let message;
-    try {
-        await copyDownloadShare(text);
-        message = '百度网盘链接和提取码已复制。';
-    } catch {
-        message = '复制未成功，请选中上方的网盘链接和提取码手动复制。';
+function configureShareButton(button, status, text) {
+    button.disabled = !text;
+    button.title = text ? '点击复制百度网盘链接和提取码' : '链接暂未提供';
+    if (!text) {
+        button.setAttribute('aria-disabled', 'true');
+        delete button.dataset.copyText;
+        button.onclick = null;
+        return;
     }
-    if (!modalOpen || button.dataset.copyText !== text) return;
-    const status = document.getElementById('modal-copy-status');
-    status.textContent = message;
-    status.hidden = false;
-});
+    button.removeAttribute('aria-disabled');
+    button.dataset.copyText = text;
+    button.onclick = async () => {
+        let message;
+        try {
+            await copyDownloadShare(text);
+            message = '百度网盘链接和提取码已复制。';
+        } catch {
+            message = '复制未成功，请选中上方的网盘链接和提取码手动复制。';
+        }
+        if (!modalOpen || !button.isConnected || button.dataset.copyText !== text) return;
+        status.textContent = message;
+        status.hidden = false;
+    };
+}
 
 // Modal close
 document.getElementById('modal-close').addEventListener('click', closeModal);

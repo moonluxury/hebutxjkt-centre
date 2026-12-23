@@ -135,8 +135,9 @@ function ProjectDialog({project, en, close}) {
       )}
       <div className="actions">
         <button className="primary" disabled={!download} aria-describedby={download ? undefined : 'no-download'}
+          title={download ? (en ? 'Copy link and access code' : '点击复制百度网盘链接和提取码') : undefined}
           onClick={()=>copy(download.text, en ? 'Download details copied.' : '网盘分享信息已复制。')}>
-          <Icon name="copy" /> {en?'Copy link':'复制网盘链接'}
+          <Icon name="copy" /> {download ? (en?'Baidu Netdisk link':'百度网盘链接') : (en?'Copy link':'复制网盘链接')}
         </button>
         <button onClick={()=>{setQA(!showQA);setStatus('');dialog.current.scrollTop=0;}}>
           {showQA?(en?'Back to details':'返回介绍'):'Q&A'}
@@ -265,7 +266,7 @@ export function App() {
             onClick={()=>setProject('fc')} hint={en?'Download & Q&A':'查看网盘链接和 Q&A'} />
           <DirectoryCard name={en?'Haozheng HVAC':'浩正暖通'} subtitle={en?'Excel add-in for HVAC design':<>Excel 暖通计算插件<br/>负荷计算与设备选型</>}
             icon={<img src="./art/haozheng.png" alt=""/>}
-            onClick={()=>setProject('hvac')} hint={en?'About & Q&A':'查看介绍和 Q&A'} />
+            onClick={()=>setProject('hvac')} hint={en?'Download & Q&A':'查看网盘链接和 Q&A'} />
         </div>}
       </div>
       <footer>© <a href={home}>HEBUT</a><span> · </span><a href={'mailto:' + teamEmail}>{teamEmail}</a></footer>
