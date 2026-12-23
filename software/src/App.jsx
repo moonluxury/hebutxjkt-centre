@@ -6,7 +6,7 @@ import projects from './projects.json';
 
 const home = 'http://81.70.80.234/';
 const repository = 'https://github.com/moonluxury/hebutxjkt-centre';
-const webstack = 'https://github.com/WebStackPage/WebStackPage.github.io';
+const teamEmail = 'hebutxjkt@163.com';
 const wechatName = 'H有方';
 
 function getShare(project, en) {
@@ -174,7 +174,7 @@ function Language({en, setEn}) {
 
 export function App() {
   const [en,setEn] = useState(false);
-  const [folded,setFolded] = useState(false);
+  const [folded,setFolded] = useState(true);
   const [mobile,setMobile] = useState('');
   const toggles = useRef(null);
   const [project,setProject] = useState(null);
@@ -268,7 +268,7 @@ export function App() {
             onClick={()=>setProject('hvac')} hint={en?'About & Q&A':'查看介绍和 Q&A'} />
         </div>}
       </div>
-      <footer>© <a href={home}>HEBUT</a><span> · </span><a href={webstack} target="_blank" rel="noopener noreferrer">WebStack</a> design by <strong>Viggo</strong></footer>
+      <footer>© <a href={home}>HEBUT</a><span> · </span><a href={'mailto:' + teamEmail}>{teamEmail}</a></footer>
     </main>
     {project && <ProjectDialog project={project} en={en} close={()=>setProject(null)}/>}
   </div>;
