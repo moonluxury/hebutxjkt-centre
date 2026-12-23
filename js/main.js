@@ -750,7 +750,7 @@ function showDetailsModal(title, description, stack, trigger = document.activeEl
     const descriptionContainer = document.getElementById('modal-description');
     descriptionContainer.replaceChildren();
     if (sections.length) {
-        sections.forEach(({ title: sectionTitle, paragraphs, baiduShareText }) => {
+        sections.forEach(({ title: sectionTitle, paragraphs, baiduShareText, baiduUrl }) => {
             const section = document.createElement('section');
             section.className = 'modal-detail-section';
             const heading = document.createElement('h3');
@@ -771,7 +771,7 @@ function showDetailsModal(title, description, stack, trigger = document.activeEl
                 button.removeAttribute('id');
                 const status = copyStatus.cloneNode(false);
                 status.removeAttribute('id');
-                configureShareButton(button, status, baiduShareText);
+                configureShareButton(button, status, baiduUrl ?? baiduShareText);
                 actions.appendChild(button);
                 section.append(info, actions, status);
             }
@@ -866,7 +866,7 @@ function openContactModal(category, trigger, showQa = false) {
     showDetailsModal(title, isQaView ? '' : details.description, stack, trigger, sections);
 }
 
-async function copyDownloadShare(text) {
+async function copyText(text, container) {
     if (window.isSecureContext && navigator.clipboard?.writeText) {
         try {
             await navigator.clipboard.writeText(text);
@@ -882,7 +882,7 @@ async function copyDownloadShare(text) {
     field.value = text;
     field.setAttribute('readonly', '');
     field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;pointer-events:none;';
-    document.querySelector('#project-modal .modal-content').appendChild(field);
+    container.appendChild(field);
     try {
         field.focus({ preventScroll: true });
         field.select();
@@ -1183,16 +1183,30 @@ document.querySelectorAll('.btn[data-section]').forEach(btn => {
     });
 });
 
+const contactEmail = document.querySelector('.contact-email button');
+let emailFeedbackTimer;
+contactEmail?.addEventListener('click', async () => {
+    const status = contactEmail.nextElementSibling;
+    try {
+        await copyText(contactEmail.textContent.trim(), document.body);
+        status.textContent = '邮箱已复制';
+    } catch {
+        status.textContent = '请手动复制邮箱';
+    }
+    clearTimeout(emailFeedbackTimer);
+    emailFeedbackTimer = setTimeout(() => { status.textContent = ''; }, 2400);
+});
+
 // Contact cards use the same details modal as Projects.
 document.querySelectorAll('#contact-overlay [data-contact]').forEach(card => {
     const trigger = card.querySelector('.contact-card-open') ?? card;
     card.addEventListener('click', (event) => {
-        if (event.target.closest('a')) return;
+        if (event.target.closest('a, .contact-email')) return;
         event.stopPropagation();
         openContactModal(card.dataset.contact, event.target.closest('button') ?? trigger);
     });
     card.addEventListener('keydown', (event) => {
-        if (event.target.closest('a')) return;
+        if (event.target.closest('a, .contact-email')) return;
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
         event.stopPropagation();
@@ -1214,8 +1228,8 @@ function configureShareButton(button, status, text) {
     button.onclick = async () => {
         let message;
         try {
-            await copyDownloadShare(text);
-            message = '百度网盘链接和提取码已复制。';
+            await copyText(text, button.closest('.modal-content'));
+            message = '百度网盘链接已复制。';
         } catch {
             message = '复制未成功，请选中上方的网盘链接和提取码手动复制。';
         }

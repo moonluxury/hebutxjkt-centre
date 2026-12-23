@@ -12,14 +12,70 @@ const wechatName = 'H有方';
 function getShare(project, en) {
   const download = projects.downloads[project];
   if (!download?.url) return null;
-  const { file, url } = download;
-  const code = download.code || new URL(url).searchParams.get('pwd');
-  const text = [
+  const { file } = download;
+  const address = new URL(download.url);
+  const code = download.code || address.searchParams.get('pwd');
+  if (code) address.searchParams.set('pwd', code);
+  const url = address.href;
+  const text = project === 'hvac' ? url : [
     file && (en ? file : '通过网盘分享的文件：' + file),
     en ? url : '链接：' + url,
     code && (en ? 'Code: ' : '提取码：') + code,
   ].filter(Boolean).join('\n');
   return { file, url, code, text };
+}
+
+async function copyText(value, fallbackTarget) {
+  if (window.isSecureContext && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return true;
+    } catch { /* Fall back to a selection when clipboard access is restricted. */ }
+  }
+
+  // A native dialog makes the page outside it inert, including temporary fields.
+  if (!fallbackTarget?.isConnected) return false;
+  const previous = document.activeElement;
+  const field = document.createElement('textarea');
+  field.value = value;
+  field.readOnly = true;
+  field.className = 'copy-buffer';
+  (fallbackTarget.closest('dialog[open]') ?? document.body).append(field);
+  try {
+    field.focus({preventScroll:true});
+    field.select();
+    field.setSelectionRange(0, value.length);
+    if (document.execCommand('copy')) return true;
+  } catch { /* Leave the original text selected for a manual copy. */ }
+  finally {
+    field.remove();
+    previous?.focus({preventScroll:true});
+  }
+  const range = document.createRange();
+  range.selectNodeContents(fallbackTarget);
+  const selection = window.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+  return false;
+}
+
+function TeamEmail({en}) {
+  const [message, setMessage] = useState('');
+  const timer = useRef();
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  async function copyEmail(event) {
+    const ok = await copyText(teamEmail, event.currentTarget);
+    setMessage(ok ? (en ? 'Email copied' : '邮箱已复制')
+      : (en ? 'Select and copy the email manually.' : '请手动复制邮箱'));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setMessage(''), 2400);
+  }
+
+  return <span className="email-action">
+    <button type="button" onClick={copyEmail} title={en ? 'Copy team email' : '点击复制团队邮箱'}>{teamEmail}</button>
+    <span className="email-message" role="status">{message}</span>
+  </span>;
 }
 
 function Icon({name}) {
@@ -75,41 +131,11 @@ function ProjectDialog({project, en, close}) {
     };
   }, []);
 
-  async function copy(value, successMessage) {
-    let ok = false;
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(value);
-        ok = true;
-      } catch { /* A browser may restrict clipboard access. */ }
-    }
-    if (!ok && dialog.current?.open) {
-      const previous = document.activeElement;
-      const field = document.createElement('textarea');
-      field.value = value;
-      field.readOnly = true;
-      field.className = 'copy-buffer';
-      dialog.current.append(field);
-      try {
-        field.focus({preventScroll:true});
-        field.select();
-        field.setSelectionRange(0, value.length);
-        ok = document.execCommand('copy');
-      } catch { /* Offer manual copying below. */ }
-      finally {
-        field.remove();
-        previous?.focus({preventScroll:true});
-      }
-    }
-    if (!ok && share.current) {
-      const range = document.createRange();
-      range.selectNodeContents(share.current);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-    }
-    setStatus(ok ? successMessage
-      : (en ? 'Please copy the highlighted text manually.' : '请手动复制选中的网盘信息。'));
+  async function copyDownload() {
+    if (!download) return;
+    const ok = await copyText(download.text, share.current);
+    setStatus(ok ? (en ? 'Link copied.' : '网盘链接已复制。')
+      : (en ? 'Please copy the highlighted link manually.' : '请手动复制选中的网盘链接。'));
   }
 
   return <dialog ref={dialog} lang={en?'en':'zh-CN'} aria-labelledby="detail-heading"
@@ -123,20 +149,20 @@ function ProjectDialog({project, en, close}) {
       </section>) : paragraphs.map(p=><p key={p}>{p}</p>)}
       {kaiwu && !showQA && <p>{en ? 'Search WeChat Mini Programs for ' : '在微信「小程序」中搜索 '}<strong>{wechatName}</strong>{en ? '.' : '。'}</p>}
       {download ? (
-        <div className="share" ref={share}>
+        <div className="share">
           <a href={download.url} target="_blank" rel="noopener noreferrer">
             <Icon name="out" /> {download.file || (en ? 'Baidu Netdisk' : '百度网盘')}
           </a>
           {download.code && <span>{en?'Access code · ':'提取码 '}{download.code}</span>}
-          <div>{download.url}</div>
+          <div ref={share}>{download.url}</div>
         </div>
       ) : (
         <p id="no-download" className="unavailable">{en ? 'No download link available yet.' : '网盘链接暂未提供'}</p>
       )}
       <div className="actions">
         <button className="primary" disabled={!download} aria-describedby={download ? undefined : 'no-download'}
-          title={download ? (en ? 'Copy link and access code' : '点击复制百度网盘链接和提取码') : undefined}
-          onClick={()=>copy(download.text, en ? 'Download details copied.' : '网盘分享信息已复制。')}>
+          title={download ? (en ? 'Copy the Baidu Netdisk link' : '点击复制百度网盘链接') : undefined}
+          onClick={copyDownload}>
           <Icon name="copy" /> {download ? (en?'Baidu Netdisk link':'百度网盘链接') : (en?'Copy link':'复制网盘链接')}
         </button>
         <button onClick={()=>{setQA(!showQA);setStatus('');dialog.current.scrollTop=0;}}>
@@ -269,7 +295,7 @@ export function App() {
             onClick={()=>setProject('hvac')} hint={en?'Download & Q&A':'查看网盘链接和 Q&A'} />
         </div>}
       </div>
-      <footer>© <a href={home}>HEBUT</a><span> · </span><a href={'mailto:' + teamEmail}>{teamEmail}</a></footer>
+      <footer>© <a href={home}>HEBUT</a><span> · </span><TeamEmail en={en}/></footer>
     </main>
     {project && <ProjectDialog project={project} en={en} close={()=>setProject(null)}/>}
   </div>;

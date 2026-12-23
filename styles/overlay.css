@@ -648,7 +648,8 @@ button.team-email:focus-visible {
     color: var(--text-secondary);
 }
 
-.contact-summary a {
+.contact-summary a,
+.contact-email {
     display: inline-block;
     position: relative;
     z-index: 1;
@@ -658,8 +659,24 @@ button.team-email:focus-visible {
     transition: color var(--transition);
 }
 
-.contact-summary a:hover,
-.contact-summary a:focus-visible {
+.contact-email button {
+    font: inherit;
+    user-select: text;
+}
+
+.contact-email [role="status"]:not(:empty) {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    white-space: nowrap;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    padding: 2px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+.contact-summary :is(a, button):is(:hover, :focus-visible) {
     color: var(--accent-light);
     text-decoration: underline;
     text-underline-offset: 3px;
