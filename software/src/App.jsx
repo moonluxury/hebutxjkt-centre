@@ -285,7 +285,7 @@ export function App() {
           <DirectoryCard name={en?'Hegong Kaiwu':'河工开物'} subtitle={<>Windows x64<br/>{en?'Practice & review':'课程题库与错题复习'}</>}
             icon={<img src="./art/kaiwu.png" alt=""/>}
             onClick={()=>setProject('kaiwu')} hint={en?'Download & Q&A':'查看网盘链接和 Q&A'} />
-          <DirectoryCard name={en?'FC26 Patch':'FC26 补丁'} subtitle={en?'Class of 2023 · Download & Q&A':<>23 级建环纪念版<br/>网盘下载与问答</>}
+          <DirectoryCard name={en?'FC26 Patch':'FC26 补丁'} subtitle={<>surmount V1.0<br/>{en?'All-in-one FC26 overhaul':'FC26全新体验综合大补'}</>}
             icon={<span className="football"><Icon name="ball"/></span>}
             onClick={()=>setProject('fc')} hint={en?'Download & Q&A':'查看网盘链接和 Q&A'} />
           <DirectoryCard name={en?'Haozheng HVAC':'浩正暖通'} subtitle={en?'Excel add-in for HVAC design':<>Excel 暖通计算插件<br/>负荷计算与设备选型</>}
