@@ -106,6 +106,7 @@ h1 .nav-symbol {display:none}
 }
 .box2 img,.football {display:block;flex:none;width:40px;height:40px;border-radius:50%;object-fit:contain}
 .box2 .pale {filter:brightness(0) invert(1);border-radius:0}
+.box2 .portrait {object-fit:cover;object-position:50% 25%}
 .football {display:grid;place-items:center;background:#75e3c0;color:#0e2232;font-size:27px}
 .xe-comment {display:block;flex:1;min-width:0}
 .xe-comment strong,.caption {display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
@@ -113,7 +114,7 @@ h1 .nav-symbol {display:none}
 .caption {-webkit-line-clamp:2}
 .tip {position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:100%;overflow-wrap:anywhere;pointer-events:none;opacity:0;visibility:hidden;border-radius:2px;background:#243958;padding:7px 11px;font-size:12px;line-height:1.4;color:white;text-align:center;transition:opacity .15s}
 @media (hover:hover) {
-  .box2:hover {transform:translateY(-6px);background:#203450;border-color:#517799;box-shadow:0 26px 40px -24px #020914aa;z-index:1}
+  :where(a,button).box2:hover {transform:translateY(-6px);background:#203450;border-color:#517799;box-shadow:0 26px 40px -24px #020914aa;z-index:1}
   .box2:hover .tip {visibility:visible;opacity:1;transition-delay:.28s}
 }
 footer {min-height:81px;border-top:1px solid var(--line);padding:20px 30px;color:#9aacc6;font-size:12px}
@@ -160,7 +161,7 @@ footer a:hover,.email-action button:hover,.share a:hover {text-decoration:underl
   .box2 {margin-top:14px;height:auto;min-height:86px;padding:13px 15px}
   .box2 strong {font-size:15px;line-height:1.4}
   .caption {line-height:1.5;font-size:14px}
-  .box2:active {border-color:#6588b8;background:#203450}
+  :where(a,button).box2:active {border-color:#6588b8;background:#203450}
   .tip {display:none}
   footer {min-height:59px;padding:18px var(--right) calc(18px + env(safe-area-inset-bottom, 0px)) var(--left)}
   h1 .tag {display:none}

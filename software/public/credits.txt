@@ -1,3 +1,9 @@
+Hu Ge portrait (art/hu-ge-2016.jpg)
+HUGE20161211BJ.jpg © 2016 飘渺的毒毒, via Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:HUGE20161211BJ.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Wikimedia's 250 px thumbnail, displayed in a circular frame using CSS.
+
 Based on WebStack by Viggo https://github.com/WebStackPage/WebStackPage.github.io
 MIT License
 

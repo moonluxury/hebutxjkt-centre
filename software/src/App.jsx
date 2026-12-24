@@ -82,16 +82,16 @@ function Icon({name}) {
 }
 
 function DirectoryCard({name, subtitle, icon, href, onClick, hint}) {
-  const Tag = href ? 'a' : 'button';
+  const Tag = href ? 'a' : onClick ? 'button' : 'div';
   const props = href ? {href, target:'_blank', rel:'noopener noreferrer'} :
-    {type:'button', onClick, 'aria-haspopup':'dialog'};
+    onClick ? {type:'button', onClick, 'aria-haspopup':'dialog'} : {};
   return <Tag className="box2" {...props}>
     {icon}
     <span className="xe-comment">
       <strong>{name}</strong>
-      <span className="caption">{subtitle}</span>
+      {subtitle && <span className="caption">{subtitle}</span>}
     </span>
-    <span className="tip" aria-hidden="true">{hint || href}</span>
+    {(hint || href) && <span className="tip" aria-hidden="true">{hint || href}</span>}
   </Tag>;
 }
 
@@ -281,6 +281,8 @@ export function App() {
         <h1><Icon name="tag"/>{navIcon(credits?'heart':'star')}{credits?thanks:apps}</h1>
         {credits ? <div className="row">
           <DirectoryCard name="HEBUT" subtitle={en?'Advanced Aerospace Research Center':'先进空天研究中心'} icon={<img className="pale" src="./art/hebut.png" alt=""/>} href={home} />
+          <DirectoryCard name="lucas Rainer" icon={<img className="portrait" src="./art/hu-ge-2016.jpg"
+            alt={en?'Hu Ge avatar':'胡歌头像'} aria-description="© 飘渺的毒毒 · Wikimedia Commons · CC BY-SA 4.0" />} />
         </div> : <div className="row">
           <DirectoryCard name={en?'Hegong Kaiwu':'河工开物'} subtitle={<>Windows x64<br/>{en?'Practice & review':'课程题库与错题复习'}</>}
             icon={<img src="./art/kaiwu.png" alt=""/>}
