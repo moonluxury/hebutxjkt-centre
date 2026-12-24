@@ -1,6 +1,10 @@
 {
   "downloads": {
-    "kaiwu": null,
+    "kaiwu": {
+      "file": "河工开物-Windows-x64-2026.12.24.2.zip",
+      "url": "https://pan.baidu.com/s/1AKVZ4oO4J9LlBjFPgzf-wg",
+      "code": "xjkt"
+    },
     "fc": {
       "file": "02_FMM.zip",
       "url": "https://pan.baidu.com/s/1mkT5jV96SRkdS9UnXJ_Edw?pwd=xjkt"
@@ -12,26 +16,6 @@
     }
   },
   "questions": {
-    "kaiwu": [
-      {
-        "question": "怎么在微信里找到河工开物？",
-        "answer": "在微信的小程序搜索框里输入「H有方」，认准白底蓝色火箭图标。",
-        "questionEn": "How do I find Hegong Kaiwu in WeChat?",
-        "answerEn": "Search Mini Programs for “H有方” and look for the blue rocket on a white background."
-      },
-      {
-        "question": "不登录可以先看题目吗？",
-        "answer": "可以。在首页点击「浏览题库」，选择课程即可查看题型统计、例题和参考答案。开始刷题时再登录。",
-        "questionEn": "Can I preview questions before signing in?",
-        "answerEn": "Yes. Choose “浏览题库” on the home screen and select a course to see the question types, a sample question and its answer. Sign in to start practicing."
-      },
-      {
-        "question": "在哪里复习错题？",
-        "answer": "答题时点「收藏到错题库」。下次打开「题库」，点「切换到错题库」，再选对应课程即可复习。",
-        "questionEn": "How do I review missed questions?",
-        "answerEn": "Choose “收藏到错题库” during practice. In the question bank, select “切换到错题库” and pick the course to review."
-      }
-    ],
     "fc": [
       {
         "question": "使用补丁后，还能进入 UT、俱乐部等线上模式吗？",

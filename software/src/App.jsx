@@ -7,7 +7,6 @@ import projects from './projects.json';
 const home = 'http://81.70.80.234/';
 const repository = 'https://github.com/moonluxury/hebutxjkt-centre';
 const teamEmail = 'hebutxjkt@163.com';
-const wechatName = 'H有方';
 
 function getShare(project, en) {
   const download = projects.downloads[project];
@@ -17,11 +16,11 @@ function getShare(project, en) {
   const code = download.code || address.searchParams.get('pwd');
   if (code) address.searchParams.set('pwd', code);
   const url = address.href;
-  const text = project === 'hvac' ? url : [
+  const text = project === 'fc' ? [
     file && (en ? file : '通过网盘分享的文件：' + file),
     en ? url : '链接：' + url,
     code && (en ? 'Code: ' : '提取码：') + code,
-  ].filter(Boolean).join('\n');
+  ].filter(Boolean).join('\n') : url;
   return { file, url, code, text };
 }
 
@@ -107,7 +106,7 @@ function ProjectDialog({project, en, close}) {
     kaiwu: {
       title: en ? 'Hegong Kaiwu' : '河工开物',
       paragraphs: en
-        ? ['Practice by course, review missed questions and find study materials in this WeChat mini program.']
+        ? ['Practice by course, review missed questions and find study materials on Windows.']
         : ['按课程选题练习，集中复习错题。备考时，还可以按课程或关键词查找期末重点和学习资料。'],
     },
     fc: {
@@ -119,7 +118,7 @@ function ProjectDialog({project, en, close}) {
       paragraphs: en ? ['An Excel add-in for HVAC design. Calculate heating and cooling loads, model air treatment, select equipment and plot psychrometric charts.', 'The project aims to bring CAD, HVAC standards and Excel together to reduce switching between applications.'] : projects.hvac,
     },
   }[project];
-  const qa = projects.questions[project];
+  const qa = projects.questions[project] ?? [];
 
   useEffect(() => {
     const element = dialog.current;
@@ -147,12 +146,11 @@ function ProjectDialog({project, en, close}) {
         <h3>Q{i+1}　{en ? questionEn : question}</h3>
         <p>{en ? answerEn : answer}</p>
       </section>) : paragraphs.map(p=><p key={p}>{p}</p>)}
-      {kaiwu && !showQA && <p>{en ? 'Search WeChat Mini Programs for ' : '在微信「小程序」中搜索 '}<strong>{wechatName}</strong>{en ? '.' : '。'}</p>}
       {download ? (
         <div className="share">
-          <a href={download.url} target="_blank" rel="noopener noreferrer">
+          {kaiwu ? <div><strong>{download.file}</strong></div> : <a href={download.url} target="_blank" rel="noopener noreferrer">
             <Icon name="out" /> {download.file || (en ? 'Baidu Netdisk' : '百度网盘')}
-          </a>
+          </a>}
           {download.code && <span>{en?'Access code · ':'提取码 '}{download.code}</span>}
           <div ref={share}>{download.url}</div>
         </div>
@@ -165,9 +163,9 @@ function ProjectDialog({project, en, close}) {
           onClick={copyDownload}>
           <Icon name="copy" /> {download ? (en?'Baidu Netdisk link':'百度网盘链接') : (en?'Copy link':'复制网盘链接')}
         </button>
-        <button onClick={()=>{setQA(!showQA);setStatus('');dialog.current.scrollTop=0;}}>
+        {qa.length > 0 && <button onClick={()=>{setQA(!showQA);setStatus('');dialog.current.scrollTop=0;}}>
           {showQA?(en?'Back to details':'返回介绍'):'Q&A'}
-        </button>
+        </button>}
       </div>
       <div className="status" role="status">{status}</div>
     </article>
@@ -284,9 +282,9 @@ export function App() {
         {credits ? <div className="row">
           <DirectoryCard name="HEBUT" subtitle={en?'Advanced Aerospace Research Center':'先进空天研究中心'} icon={<img className="pale" src="./art/hebut.png" alt=""/>} href={home} />
         </div> : <div className="row">
-          <DirectoryCard name={en?'Hegong Kaiwu':'河工开物'} subtitle={en?'WeChat · Practice & review':<>微信小程序<br/>课程题库与错题复习</>}
+          <DirectoryCard name={en?'Hegong Kaiwu':'河工开物'} subtitle={<>Windows x64<br/>{en?'Practice & review':'课程题库与错题复习'}</>}
             icon={<img src="./art/kaiwu.png" alt=""/>}
-            onClick={()=>setProject('kaiwu')} hint={en?'About & Q&A':'查看介绍和 Q&A'} />
+            onClick={()=>setProject('kaiwu')} hint={en?'Windows download':'查看 Windows 版网盘链接'} />
           <DirectoryCard name={en?'FC26 Patch':'FC26 补丁'} subtitle={en?'Class of 2023 · Download & Q&A':<>23 级建环纪念版<br/>网盘下载与问答</>}
             icon={<span className="football"><Icon name="ball"/></span>}
             onClick={()=>setProject('fc')} hint={en?'Download & Q&A':'查看网盘链接和 Q&A'} />
