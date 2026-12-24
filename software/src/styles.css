@@ -180,11 +180,18 @@ h2,h3 {color:var(--ink);line-height:1.5}
 h2 {font-size:19px;margin:0 28px 1em 0}
 h3 {font-size:14px;margin:1em 0 4px}
 article p {margin:0 0 1em}
+article > h2 + p {text-wrap:pretty}
+@media (max-width:480px) {
+  article > h2 + p {text-wrap:balance}
+}
 article p:last-child {margin-bottom:0}
 .share {border-top:1px solid var(--line);padding:15px 0;overflow-wrap:anywhere;font-size:13px;color:#a6b6ce}
 .share a {color:#c8e1ff;font-weight:700;margin-right:16px}
-.actions {display:flex;flex-wrap:wrap;gap:12px}
-.actions button {min-height:42px;flex:auto;padding:8px 12px;border:1px solid #465f83;border-radius:4px;color:white}
+.actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.actions button {min-width:0;min-height:42px;padding:8px 12px;border:1px solid #465f83;border-radius:4px;color:white}
+@media (max-width:380px) {
+  .actions button {font-size:13px;padding-inline:4px}
+}
 .actions .primary {background:#255da5;border-color:#3974c4}
 .actions button:enabled:hover {border-color:#8ebefb}
 .actions button:disabled {background:#202f46;color:#9baec8;border-color:#344660;cursor:not-allowed}

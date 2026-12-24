@@ -266,6 +266,7 @@
 }
 
 .modal-contact-links {
+    white-space: normal;
     --accent: var(--hebut-blue);
     --accent-light: #8b83ff;
     --accent-glow: rgba(108, 99, 255, 0.3);
@@ -342,5 +343,16 @@
 
     .modal-links {
         flex-direction: column;
+    }
+
+    .modal-contact-links {
+        flex-direction: row;
+        gap: var(--space-sm);
+    }
+
+    .modal-contact-links .btn {
+        min-width: 0;
+        min-height: 44px;
+        padding-inline: 4px;
     }
 }

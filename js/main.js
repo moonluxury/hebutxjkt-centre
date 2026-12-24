@@ -750,18 +750,20 @@ function showDetailsModal(title, description, stack, trigger = document.activeEl
     const descriptionContainer = document.getElementById('modal-description');
     descriptionContainer.replaceChildren();
     if (sections.length) {
-        sections.forEach(({ title: sectionTitle, paragraphs, baiduShareText, baiduUrl }) => {
+        sections.forEach(({ title: sectionTitle, paragraphs, baiduShareText, baiduUrl, qa }, index) => {
             const section = document.createElement('section');
             section.className = 'modal-detail-section';
             const heading = document.createElement('h3');
             heading.className = 'modal-detail-heading';
             heading.textContent = sectionTitle;
             section.appendChild(heading);
+            const introduction = document.createElement('div');
             paragraphs.forEach(text => {
                 const paragraph = document.createElement('p');
                 paragraph.textContent = text;
-                section.appendChild(paragraph);
+                introduction.appendChild(paragraph);
             });
+            section.appendChild(introduction);
             if (baiduShareText) {
                 const info = document.createElement('p');
                 info.textContent = baiduShareText;
@@ -773,6 +775,37 @@ function showDetailsModal(title, description, stack, trigger = document.activeEl
                 status.removeAttribute('id');
                 configureShareButton(button, status, baiduUrl ?? baiduShareText);
                 actions.appendChild(button);
+                if (qa?.length) {
+                    const panel = document.createElement('div');
+                    panel.id = `modal-section-qa-${index}`;
+                    panel.hidden = true;
+                    qa.forEach(({question, answer}, i) => {
+                        const prompt = document.createElement('h4');
+                        prompt.className = 'modal-detail-heading';
+                        prompt.textContent = `Q${i + 1}：${question}`;
+                        const reply = document.createElement('p');
+                        reply.textContent = `A：${answer}`;
+                        panel.append(prompt, reply);
+                    });
+                    section.appendChild(panel);
+
+                    const toggle = document.createElement('button');
+                    toggle.type = 'button';
+                    toggle.className = 'btn btn-outline';
+                    toggle.textContent = 'Q&A';
+                    toggle.setAttribute('aria-controls', panel.id);
+                    toggle.setAttribute('aria-expanded', 'false');
+                    toggle.addEventListener('click', () => {
+                        const show = panel.hidden;
+                        panel.hidden = !show;
+                        introduction.hidden = show;
+                        toggle.setAttribute('aria-expanded', String(show));
+                        toggle.textContent = show ? '返回项目介绍' : 'Q&A';
+                        status.hidden = true;
+                        section.closest('.modal-content').scrollTop = 0;
+                    });
+                    actions.appendChild(toggle);
+                }
                 section.append(info, actions, status);
             }
             descriptionContainer.appendChild(section);

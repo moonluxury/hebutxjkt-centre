@@ -106,8 +106,8 @@ function ProjectDialog({project, en, close}) {
     kaiwu: {
       title: en ? 'Hegong Kaiwu' : '河工开物',
       paragraphs: en
-        ? ['Practice by course, review missed questions and find study materials on Windows.']
-        : ['按课程选题练习，集中复习错题。备考时，还可以按课程或关键词查找期末重点和学习资料。'],
+        ? ['A study companion built for HEBUT students. Practice by course, review key exam topics, read selected articles and get campus news and firsthand updates.']
+        : ['精心打磨，课程刷题、期末重点、优秀文章，更适合河工人的学习宝典，校园资讯与一手内容先锋获取。'],
     },
     fc: {
       title: en ? 'FC26 · Class of 2023' : 'FC26 补丁 · 23 级建环纪念',
@@ -284,7 +284,7 @@ export function App() {
         </div> : <div className="row">
           <DirectoryCard name={en?'Hegong Kaiwu':'河工开物'} subtitle={<>Windows x64<br/>{en?'Practice & review':'课程题库与错题复习'}</>}
             icon={<img src="./art/kaiwu.png" alt=""/>}
-            onClick={()=>setProject('kaiwu')} hint={en?'Windows download':'查看 Windows 版网盘链接'} />
+            onClick={()=>setProject('kaiwu')} hint={en?'Download & Q&A':'查看网盘链接和 Q&A'} />
           <DirectoryCard name={en?'FC26 Patch':'FC26 补丁'} subtitle={en?'Class of 2023 · Download & Q&A':<>23 级建环纪念版<br/>网盘下载与问答</>}
             icon={<span className="football"><Icon name="ball"/></span>}
             onClick={()=>setProject('fc')} hint={en?'Download & Q&A':'查看网盘链接和 Q&A'} />

@@ -82,6 +82,20 @@ export const contactDetails = {
         title: '开源项目1-浩正暖通',
         baiduUrl: hvacBaiduUrl,
         baiduShareText: hvacShareText,
+        qa: [
+          {
+            question: '安装后怎么打开浩正暖通？',
+            answer: '在 Microsoft Excel 中新建或打开一个工作簿，点击顶部的「浩正暖通」，再选「打开工作台」。工作台会显示在右侧。',
+          },
+          {
+            question: '没装 MATLAB 或 REFPROP 能用吗？',
+            answer: '可以。冷热负荷计算、空气处理、设备筛选和 Excel 同步都能使用。生成或导出焓湿图需要安装并激活 MATLAB 桌面版，仅安装 MATLAB Runtime 不够。无需安装 REFPROP。',
+          },
+          {
+            question: '每次计算都要手动查表吗？',
+            answer: '不用。常用参数和逐时表已经内置，按下拉选项即可查询，无需逐项抄录系数。',
+          },
+        ],
         paragraphs: [
           'Excel内置插件，一键完成冷热负荷计算、空气处理计算、设备选型和焓湿图。',
           '软件致力于CAD、各暖通规范、Excel一体集成，以最少的屏幕点击与切屏完成暖通项目。',

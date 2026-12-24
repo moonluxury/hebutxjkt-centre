@@ -16,6 +16,38 @@
     }
   },
   "questions": {
+    "kaiwu": [
+      {
+        "question": "点了「百度网盘链接」，为什么没有开始下载？",
+        "answer": "按钮会复制下载链接。把链接粘贴到浏览器地址栏，按回车打开百度网盘，再点「下载」。如果提示输入提取码，请填 xjkt。",
+        "questionEn": "Why didn’t the download start when I clicked the button?",
+        "answerEn": "The button copies the link. Paste it into your browser’s address bar, press Enter and select Download in Baidu Netdisk. If prompted, enter xjkt."
+      },
+      {
+        "question": "下载的是 ZIP 文件，怎么安装或更新？",
+        "answer": "先解压 ZIP 文件，再双击里面的 .exe 安装程序，按提示安装。如果是更新，请先退出河工开物，再选择原安装目录。",
+        "questionEn": "How do I install or update the Windows version?",
+        "answerEn": "Extract the ZIP file and double-click the installer inside. For an update, close Hegong Kaiwu first and select the existing installation folder."
+      },
+      {
+        "question": "第一次使用，在哪里选课刷题？",
+        "answer": "登录后，点击左侧「总题库」，找到要练习的课程，点击「开始学习」。练过的课程会显示「继续学习」。",
+        "questionEn": "Where do I start practicing?",
+        "answerEn": "After signing in, open “总题库” in the sidebar, find your course and choose “开始学习”. For a course you’ve already practiced, choose “继续学习”."
+      },
+      {
+        "question": "想再练一遍做错的题，怎么找？",
+        "answer": "答题时点「加入错题库」，看到「已加入错题库」就保存好了。复习时打开左侧「错题库」，选择对应课程即可。",
+        "questionEn": "How can I practice a missed question again?",
+        "answerEn": "Click “加入错题库” on the question. Once it says “已加入错题库”, open “错题库” in the sidebar and select the course to review it."
+      },
+      {
+        "question": "怎么找某门课的期末重点或相关文章？",
+        "answer": "点击左侧「河工开物」，在搜索框输入课程名或文章关键词。找不到时，可以换用作者名或标签搜索，或切换资源分类。",
+        "questionEn": "How do I find revision notes or articles for a course?",
+        "answerEn": "Open “河工开物” in the sidebar and search by course name or article keyword. You can also search by author or tag, or switch categories."
+      }
+    ],
     "fc": [
       {
         "question": "使用补丁后，还能进入 UT、俱乐部等线上模式吗？",
